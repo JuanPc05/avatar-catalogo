@@ -1,0 +1,4 @@
+# Dependencias del backend.
+# Por ahora solo pytest: la capa de dominio es pura y sus tests unitarios no
+# necesitan nada más. FastAPI, SQLAlchemy, etc. se añadirán en fases posteriores.
+pytest==8.3.4
