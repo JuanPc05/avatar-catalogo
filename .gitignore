@@ -1,0 +1,34 @@
+# ───────────── Secretos ─────────────
+# La regla más importante del proyecto: NUNCA al repo.
+.env
+.env.*
+!.env.example          # excepción: la plantilla SÍ se comitea
+
+# ───────────── Python (backend) ─────────────
+__pycache__/
+*.py[cod]              # .pyc, .pyo, .pyd
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ───────────── Node / React (frontend) ─────────────
+node_modules/
+dist/                  # build de producción de Vite
+.vite/                 # caché de Vite
+coverage/
+
+# ───────────── Claude Code ─────────────
+.claude/settings.local.json
+
+# ───────────── Editor / SO ─────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ───────────── Logs ─────────────
+*.log

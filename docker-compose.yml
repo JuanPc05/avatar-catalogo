@@ -1,0 +1,76 @@
+# docker-compose.yml
+# No lleva la clave "version:": en la Compose Spec actual es obsoleta
+# y Docker muestra un warning si la incluyes.
+
+services:
+  # ───────────────── Capa de datos ─────────────────
+  db:
+    image: mariadb:lts                 # 'lts' = soporte estable de largo plazo
+    restart: unless-stopped
+    environment:
+      # La imagen oficial lee estas variables en su PRIMER arranque para
+      # crear la base y el usuario. Los valores vienen del .env.
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql         # volumen NOMBRADO: datos persistentes
+    networks:
+      - data-net                       # SOLO red interna; el host no la ve
+    healthcheck:
+      # Sin esto, depends_on solo espera a que el contenedor ARRANQUE,
+      # no a que MariaDB esté LISTA para aceptar conexiones.
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 20s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # OJO: sin clave 'ports'. La BD jamás se expone al host.
+
+  # ───────────────── Capa de aplicación ─────────────────
+  backend:
+    build: ./backend                   # construye desde backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      # La conexión apunta a 'db' (nombre del servicio = hostname, por el
+      # DNS interno de Docker), NUNCA a localhost.
+      DATABASE_URL: mysql+pymysql://${DB_USER}:${DB_PASSWORD}@db:3306/${DB_NAME}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      AVATAR_API_BASE: https://api.sampleapis.com/avatar
+    volumes:
+      - ./backend:/app                 # bind mount: tu código del host → hot-reload
+    ports:
+      - "8000:8000"                    # host:contenedor. El navegador llega por localhost:8000
+    networks:
+      - data-net                       # para hablar con la BD
+      - edge-net                       # para salir a internet (Avatar API) y compartir tier con el front
+    depends_on:
+      db:
+        condition: service_healthy     # arranca SOLO cuando la BD esté sana
+
+  # ───────────────── Capa de presentación ─────────────────
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/app                # bind mount para el HMR de Vite
+      - /app/node_modules              # volumen anónimo: protege las deps del contenedor
+    ports:
+      - "5173:5173"                    # servidor de desarrollo de Vite
+    networks:
+      - edge-net
+    depends_on:
+      - backend
+
+# ───────────────── Redes ─────────────────
+networks:
+  data-net:
+    internal: true                     # SIN salida al exterior: aísla la capa de datos
+  edge-net:
+    driver: bridge                     # red normal con acceso a internet
+
+# ───────────────── Volúmenes ─────────────────
+volumes:
+  db-data:                             # gestionado por Docker; sobrevive a 'down'
