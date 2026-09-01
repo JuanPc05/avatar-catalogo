@@ -1,4 +1,13 @@
 # Dependencias del backend.
-# Por ahora solo pytest: la capa de dominio es pura y sus tests unitarios no
-# necesitan nada más. FastAPI, SQLAlchemy, etc. se añadirán en fases posteriores.
+#
+# - SQLAlchemy: ORM + Core para la capa de persistencia (modelos, esquema,
+#   consultas del read adapter).
+# - PyMySQL: driver MariaDB/MySQL en Python puro (sin compilar nada). Es el que
+#   usa la URL `mysql+pymysql://...` de docker-compose.
+# - pytest: tests (el dominio es puro; persistencia lleva tests de integración).
+#
+# FastAPI y el cliente de la API externa se añadirán en fases posteriores.
+SQLAlchemy==2.0.36
+PyMySQL==1.1.1
 pytest==8.3.4
+uvicorn[standard]
