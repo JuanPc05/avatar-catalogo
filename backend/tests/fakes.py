@@ -1,12 +1,13 @@
-"""Fakes en memoria de los puertos de repositorio.
+"""Fakes en memoria de los puertos.
 
-Sirven para probar los casos de uso más adelante SIN una base de datos real.
-Cada uno está respaldado por un `dict`. No heredan del Protocol: el tipado
-estructural hace que satisfagan el contrato por tener los métodos con la forma
-correcta. Los tests de `tests/application/` comprueban que así es y que el
-ida y vuelta (add -> get) funciona, es decir, que los puertos son implementables.
+Sirven para probar los casos de uso SIN base de datos ni red. Cada uno está
+respaldado por un `dict`/`list`. No heredan del Protocol: el tipado estructural
+hace que satisfagan el contrato por tener los métodos con la forma correcta.
+Los tests de `tests/application/` comprueban que así es y que la lógica que los
+usa se comporta como se espera.
 """
 
+from app.application.dto import ExternalCharacterDetail, ExternalCharacterSummary
 from app.domain.entities import Character, Review
 
 
@@ -47,3 +48,28 @@ class InMemoryReviewRepository:
         # Borrar algo que no existe es un no-op: el contrato del puerto no pide
         # señalar el caso y así el fake es más simple de usar en los tests.
         self._by_id.pop(review_id, None)
+
+
+class InMemoryCatalogSource:
+    """Implementación en memoria de `CatalogSourcePort` (la API externa).
+
+    Se precarga con los detalles y los resultados de búsqueda que el test
+    necesite. Registra las consultas de `search` para poder asertarlas.
+    """
+
+    def __init__(
+        self,
+        *,
+        details: dict[str, ExternalCharacterDetail] | None = None,
+        search_results: list[ExternalCharacterSummary] | None = None,
+    ) -> None:
+        self._details: dict[str, ExternalCharacterDetail] = dict(details or {})
+        self._search_results: list[ExternalCharacterSummary] = list(search_results or [])
+        self.search_queries: list[str] = []
+
+    def search(self, query: str) -> list[ExternalCharacterSummary]:
+        self.search_queries.append(query)
+        return list(self._search_results)
+
+    def fetch_by_external_id(self, external_id: str) -> ExternalCharacterDetail | None:
+        return self._details.get(external_id)

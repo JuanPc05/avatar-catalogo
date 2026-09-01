@@ -21,3 +21,26 @@ class InvalidAuthorAlias(DomainError):
 
 class InvalidReviewBody(DomainError):
     """El cuerpo de la reseña está vacío o supera el largo máximo permitido."""
+
+
+# ── Errores de reglas que orquesta la capa de aplicación ─────────────────────
+# Viven aquí (heredando de DomainError) para que las capas externas puedan
+# capturarlos igual que al resto, pero las condiciones que los disparan cruzan
+# agregados o dependen de puertos, así que se comprueban en los casos de uso,
+# no dentro de las entidades.
+
+
+class CharacterNotFound(DomainError):
+    """Se referenció un personaje que no existe en el repositorio."""
+
+
+class ExternalCharacterNotFound(DomainError):
+    """La fuente externa no tiene ningún personaje con ese external_id."""
+
+
+class CharacterAlreadyImported(DomainError):
+    """Ya existe un personaje con ese external_id: no se vuelve a importar."""
+
+
+class ReviewNotFound(DomainError):
+    """Se referenció una reseña que no existe en el repositorio."""
