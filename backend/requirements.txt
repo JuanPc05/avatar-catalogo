@@ -1,13 +1,18 @@
 # Dependencias del backend.
 #
-# - SQLAlchemy: ORM + Core para la capa de persistencia (modelos, esquema,
-#   consultas del read adapter).
-# - PyMySQL: driver MariaDB/MySQL en Python puro (sin compilar nada). Es el que
-#   usa la URL `mysql+pymysql://...` de docker-compose.
-# - pytest: tests (el dominio es puro; persistencia lleva tests de integración).
-#
-# FastAPI y el cliente de la API externa se añadirán en fases posteriores.
+# - fastapi   : framework de la capa de entrada (routers, validación, /docs).
+# - pydantic  : viene con fastapi; se fija explícito porque los schemas del
+#               borde HTTP son su núcleo.
+# - uvicorn   : servidor ASGI (`uvicorn app.main:app`).
+# - httpx     : lo necesita el TestClient de FastAPI para los tests de API, y
+#               será el cliente de la API externa en el paso 6.
+# - SQLAlchemy: ORM + Core de la capa de persistencia.
+# - PyMySQL   : driver MariaDB/MySQL en Python puro (URL `mysql+pymysql://...`).
+# - pytest    : tests.
+fastapi==0.115.6
+pydantic==2.13.5
+uvicorn[standard]==0.34.0
+httpx==0.28.1
 SQLAlchemy==2.0.36
 PyMySQL==1.1.1
 pytest==8.3.4
-uvicorn[standard]
