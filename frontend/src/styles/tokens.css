@@ -1,0 +1,44 @@
+/* frontend/src/styles/tokens.css
+   Sistema de tokens de diseño: ÚNICA fuente de verdad de color, espaciado y radios.
+   Ningún componente hardcodea valores; todos consumen estas variables. */
+
+:root {
+  /* ---------- Fondo (carbón neutro) ---------- */
+  --color-bg:            #141519;  /* fondo de página */
+  --color-surface:       #1E2026;  /* tarjetas */
+  --color-surface-2:     #292C34;  /* elementos elevados / anidados */
+  --color-border:        #343842;  /* bordes sutiles */
+
+  /* ---------- Texto ---------- */
+  --color-text:          #F2EFE9;  /* principal (blanco cálido) */
+  --color-text-muted:    #A2A6AF;  /* secundario */
+  --color-text-subtle:   #6C707A;  /* metadatos */
+
+  /* ---------- Acento por defecto (ámbar/dorado) ---------- */
+  --color-accent:          #E09F3E;  /* Indian Yellow */
+  --color-accent-hover:    #F0B457;  /* hover/activo */
+  --color-accent-contrast: #17181C;  /* texto SOBRE el acento (oscuro, porque el ámbar es claro) */
+
+  /* ---------- Acentos por nación (mapean el campo affiliation) ---------- */
+  /* Fallback = --color-accent (ámbar) cuando la afiliación es desconocida o ausente. */
+  --nation-water: #56667A;  /* Black Coral      — Tribu Agua */
+  --nation-earth: #CBAC88;  /* Tan              — Reino Tierra */
+  --nation-fire:  #98473E;  /* Chestnut         — Nación del Fuego */
+  --nation-air:   #FFF3B0;  /* Medium Champagne — Nómadas del Aire */
+
+  /* ---------- Estados / feedback (funcionales, fuera de la paleta de marca) ---------- */
+  --color-danger:  #E5644E;  /* errores de formulario (reseña inválida) */
+  --color-success: #4FB477;  /* confirmaciones */
+
+  /* ---------- Radios ---------- */
+  --radius-card: 16px;
+  --radius-md:   10px;
+  --radius-sm:    6px;
+
+  /* ---------- Espaciado (escala consistente) ---------- */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px;  --space-5: 24px;  --space-6: 32px;
+
+  /* ---------- Tipografía ---------- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+} 
