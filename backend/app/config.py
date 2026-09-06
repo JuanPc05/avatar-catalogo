@@ -10,9 +10,11 @@ import os
 from dataclasses import dataclass
 
 # Valores que son DEFAULTS, no fijos: se pueden sobreescribir por entorno.
-# - FRONTEND_ORIGIN: uno o varios orígenes separados por comas (CORS).
+# - FRONTEND_ORIGIN: uno o varios orígenes separados por comas (CORS). El
+#   navegador distingue "localhost" de "127.0.0.1", así que se permiten ambos
+#   en el puerto de Vite por defecto.
 # - AVATAR_API_BASE: base de SampleAPIs; docker-compose ya la define.
-_DEFAULT_FRONTEND_ORIGIN = "http://localhost:5173"
+_DEFAULT_FRONTEND_ORIGIN = "http://localhost:5173,http://127.0.0.1:5173"
 _DEFAULT_AVATAR_API_BASE = "https://api.sampleapis.com/avatar"
 
 _REQUIRED = ("DATABASE_URL", "ADMIN_USER", "ADMIN_PASSWORD")

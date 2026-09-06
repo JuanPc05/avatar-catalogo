@@ -11,9 +11,6 @@ node_modules
 dist
 dist-ssr
 *.local
-
-# Entorno local (las VITE_ son públicas, pero la URL es específica de la
-# máquina). La plantilla .env.example SÍ se comitea.
 .env
 .env.*
 !.env.example

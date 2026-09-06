@@ -39,6 +39,9 @@ services:
       ADMIN_USER: ${ADMIN_USER}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       AVATAR_API_BASE: https://api.sampleapis.com/avatar
+      # Orígenes permitidos por CORS. Sale del .env; si falta, cae a los de Vite
+      # en el host (localhost y 127.0.0.1 son orígenes distintos para el navegador).
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173,http://127.0.0.1:5173}
     volumes:
       - ./backend:/app                 # bind mount: tu código del host → hot-reload
     ports:
