@@ -1,23 +1,46 @@
+/* Todo valor (color / espaciado / radio / blur / transición / alto) sale de tokens.css. */
+
 .card {
   display: flex;
   flex-direction: column;
+  /* Alto FIJO: la cuadrícula queda alineada sin depender del contenido. */
+  height: var(--card-height);
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--card-accent);
+  border: 1px solid var(--color-border-glass);
+  border-top: 3px solid var(--card-accent); /* acento por nación (se conserva) */
   border-radius: var(--radius-card);
-  background: var(--color-surface);
-  text-decoration: none;
+  background: var(--color-surface-glass);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+  box-shadow: var(--shadow-card);
   color: var(--color-text);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  text-decoration: none;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
-.card:hover {
-  border-color: var(--card-accent);
+.card:hover,
+.card:focus-visible {
   transform: translateY(calc(-1 * var(--space-1)));
+  border-color: var(--card-accent); /* brillo del borde por nación */
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: border-color var(--transition-fast);
+  }
+  .card:hover,
+  .card:focus-visible {
+    transform: none;
+  }
+}
+
+/* ---- zona de imagen: alto fijo, la imagen llena sin deformarse ---- */
 
 .media {
-  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  height: var(--card-media-height);
   background: var(--color-surface-2);
 }
 
@@ -30,38 +53,52 @@
 .imageFallback {
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    135deg,
-    var(--color-surface-2),
-    var(--card-accent)
-  );
-  opacity: 0.35;
+  background: linear-gradient(135deg, var(--color-surface-2), var(--card-accent));
+  opacity: 0.4;
 }
 
+/* ---- zona de contenido: ocupa el resto de la tarjeta ---- */
+
 .body {
+  flex: 1;
+  min-height: 0; /* permite que los recortes de texto funcionen dentro del flex */
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
 }
 
+/* nombre: 1 línea, ellipsis si se pasa */
 .name {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* afiliación: máximo 2 líneas, ellipsis (line-clamp).
+   Color legible; el acento por nación vive en el borde, no en este texto. */
 .affiliation {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--card-accent);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
+/* estrellas: SIEMPRE al fondo -> alineadas entre todas las tarjetas */
 .rating {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-1);
+  padding-top: var(--space-2);
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }

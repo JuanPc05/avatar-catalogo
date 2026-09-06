@@ -41,4 +41,26 @@
 
   /* ---------- Tipografía ---------- */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-} 
+
+  /* ---------- Glassmorphism ---------- */
+  --blur-glass:          12px;                        /* intensidad del desenfoque */
+  --color-surface-glass: rgba(30, 33, 40, 0.62);      /* carbón semitransparente: deja ver el blur */
+  --color-border-glass:  rgba(242, 239, 233, 0.12);   /* hairline claro (texto principal al 12%) */
+  --shadow-card:         0 8px 24px rgba(0, 0, 0, 0.40); /* sombra suave para elevar la tarjeta */
+
+  /* ---------- Movimiento ---------- */
+  --transition-fast: 150ms ease;                      /* hover / focus */
+
+  /* ---------- Dimensiones de componente ---------- */
+  --control-height:    2.5rem;   /* alto uniforme de inputs y selects */
+  --card-height:       22rem;    /* alto FIJO de CharacterCard (todas iguales) */
+  --card-media-height: 12rem;    /* alto FIJO de la zona de imagen */
+
+  /* ---------- Fondo ambiental ----------
+     Da textura DETRÁS del glass para que el blur se perciba. Es la propia
+     paleta de naciones, muy desvaída. */
+  --page-ambient:
+    radial-gradient(60rem 60rem at 8% -15%,  color-mix(in srgb, var(--nation-fire)  20%, transparent), transparent 60%),
+    radial-gradient(55rem 55rem at 102% 12%, color-mix(in srgb, var(--nation-water) 20%, transparent), transparent 55%),
+    radial-gradient(48rem 48rem at 55% 120%, color-mix(in srgb, var(--nation-air)   12%, transparent), transparent 60%);
+}

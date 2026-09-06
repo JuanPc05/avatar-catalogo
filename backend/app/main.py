@@ -28,7 +28,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
 
     app = FastAPI(title="Avatar Catálogo API", version="0.1.0", lifespan=lifespan)
-
+    print(">>> CORS ORIGINS EN EJECUCIÓN:", list(settings.cors_origins), flush=True)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
