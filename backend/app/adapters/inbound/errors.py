@@ -1,14 +1,16 @@
-"""Traducción centralizada de excepciones de dominio a respuestas HTTP.
+"""Traducción centralizada de excepciones a respuestas HTTP.
 
-El dominio lanza `DomainError` (y subclases) sin saber nada de códigos HTTP.
-Aquí, y solo aquí, se decide qué código le corresponde a cada una. Toda
-respuesta de error usa el modelo uniforme `ErrorResponse` (`{ "detail": ... }`).
+El dominio lanza `DomainError` (y subclases) sin saber nada de códigos HTTP; los
+adaptadores de salida lanzan sus propios errores de infraestructura. Aquí, y
+solo aquí, se decide qué código le corresponde a cada uno. Toda respuesta de
+error usa el modelo uniforme `ErrorResponse` (`{ "detail": ... }`).
 """
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.adapters.inbound.schemas import ErrorResponse
+from app.adapters.outbound.sample_api_avatar_adapter import CatalogSourceUnavailable
 from app.domain.exceptions import (
     CharacterAlreadyImported,
     CharacterNotFound,
@@ -39,6 +41,10 @@ async def _bad_request(_: Request, exc: Exception) -> JSONResponse:
     return _error(status.HTTP_400_BAD_REQUEST, str(exc))
 
 
+async def _bad_gateway(_: Request, exc: Exception) -> JSONResponse:
+    return _error(status.HTTP_502_BAD_GATEWAY, str(exc))
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     # Recurso inexistente.
     for exc_type in (CharacterNotFound, ExternalCharacterNotFound, ReviewNotFound):
@@ -56,3 +62,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     # "el servidor se rompió". Las excepciones que NO son DomainError siguen
     # cayendo en el 500 por defecto de FastAPI.
     app.add_exception_handler(DomainError, _bad_request)
+
+    # Fallo de infraestructura hablando con la fuente externa: no es culpa del
+    # cliente -> 502 Bad Gateway.
+    app.add_exception_handler(CatalogSourceUnavailable, _bad_gateway)

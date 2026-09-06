@@ -9,10 +9,11 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-# Origen del frontend en desarrollo. Es un DEFAULT, no un valor fijo: se puede
-# sobreescribir con la variable de entorno FRONTEND_ORIGIN (uno o varios
-# orígenes separados por comas).
+# Valores que son DEFAULTS, no fijos: se pueden sobreescribir por entorno.
+# - FRONTEND_ORIGIN: uno o varios orígenes separados por comas (CORS).
+# - AVATAR_API_BASE: base de SampleAPIs; docker-compose ya la define.
 _DEFAULT_FRONTEND_ORIGIN = "http://localhost:5173"
+_DEFAULT_AVATAR_API_BASE = "https://api.sampleapis.com/avatar"
 
 _REQUIRED = ("DATABASE_URL", "ADMIN_USER", "ADMIN_PASSWORD")
 
@@ -23,6 +24,7 @@ class Settings:
     admin_user: str
     admin_password: str
     cors_origins: tuple[str, ...]
+    avatar_api_base: str
 
 
 def get_settings() -> Settings:
@@ -48,4 +50,5 @@ def get_settings() -> Settings:
         admin_user=env["ADMIN_USER"],
         admin_password=env["ADMIN_PASSWORD"],
         cors_origins=cors_origins,
+        avatar_api_base=env.get("AVATAR_API_BASE", _DEFAULT_AVATAR_API_BASE).rstrip("/"),
     )

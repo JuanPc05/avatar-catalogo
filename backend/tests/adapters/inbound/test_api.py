@@ -196,3 +196,24 @@ def test_delete_resena_inexistente_404(client, admin_auth) -> None:
         "DELETE", "/admin/reviews/no-existe", auth=admin_auth
     )
     assert resp.status_code == 404
+
+
+def test_admin_search_con_fuente_externa_caida_502(client, admin_auth) -> None:
+    from app.adapters.inbound import dependencies as deps
+    from app.adapters.outbound.sample_api_avatar_adapter import CatalogSourceUnavailable
+    from app.main import app
+
+    class _DownSource:
+        def search(self, query: str):
+            raise CatalogSourceUnavailable("upstream caído")
+
+        def fetch_by_external_id(self, external_id: str):
+            raise CatalogSourceUnavailable("upstream caído")
+
+    # Sustituye el fake del fixture; el propio fixture limpia esta key al salir.
+    app.dependency_overrides[deps.get_catalog_source] = lambda: _DownSource()
+
+    resp = client.get("/admin/source/search", params={"q": "a"}, auth=admin_auth)
+
+    assert resp.status_code == 502
+    assert resp.json()["detail"]

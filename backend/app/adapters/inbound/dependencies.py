@@ -6,6 +6,7 @@ y tipadas contra los `Protocol`; nunca ve la clase concreta.
 """
 
 from collections.abc import Iterator
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends
@@ -15,6 +16,8 @@ from app.adapters.outbound.catalog_read_adapter import SqlAlchemyCatalogReadAdap
 from app.adapters.outbound.character_repository import SqlAlchemyCharacterRepository
 from app.adapters.outbound.database import get_session_factory
 from app.adapters.outbound.review_repository import SqlAlchemyReviewRepository
+from app.adapters.outbound.sample_api_avatar_adapter import SampleApiAvatarAdapter
+from app.config import get_settings
 from app.application.ports import (
     CatalogReadPort,
     CatalogSourcePort,
@@ -70,17 +73,15 @@ def get_catalog_read(session: SessionDep) -> CatalogReadPort:
     return SqlAlchemyCatalogReadAdapter(session)
 
 
-def get_catalog_source() -> CatalogSourcePort:
-    """Puerto de la API externa. Su adaptador HTTP se implementa en el paso 6.
+@lru_cache(maxsize=1)
+def _catalog_source_singleton() -> SampleApiAvatarAdapter:
+    # Único por proceso (reutiliza el pool de conexiones de httpx), igual que el
+    # engine de la base. Se construye de forma perezosa en la primera request.
+    return SampleApiAvatarAdapter(base_url=get_settings().avatar_api_base)
 
-    Hasta entonces esto falla al invocarse (no al arrancar): la app levanta y
-    `/docs` muestra los endpoints de admin; los tests inyectan un fake vía
-    `dependency_overrides`.
-    """
-    raise RuntimeError(
-        "CatalogSourcePort aún no tiene adaptador: el cliente de la API externa "
-        "se implementa en el paso 6."
-    )
+
+def get_catalog_source() -> CatalogSourcePort:
+    return _catalog_source_singleton()
 
 
 CharacterRepositoryDep = Annotated[
