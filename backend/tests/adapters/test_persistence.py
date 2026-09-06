@@ -230,6 +230,23 @@ def test_filtro_por_affiliation(characters, reviews, catalog) -> None:
     assert [i.id for i in result.items] == ["c-zuko"]
 
 
+def test_filtro_por_affiliation_es_substring_case_insensitive(
+    characters, reviews, catalog
+) -> None:
+    characters.add(_character(id="c-1", name="Aang", affiliation="Southern Air Temple"))
+    characters.add(_character(id="c-2", name="Tenzin", affiliation="Air Nomad"))
+    characters.add(_character(id="c-3", name="Katara", affiliation="Southern Water Tribe"))
+
+    result = catalog.list_characters(
+        CharacterFilter(affiliation="air"),  # minúsculas, parcial
+        Pagination(page=1, page_size=10),
+        SortSpec(field=SortField.NAME, direction=SortDirection.ASC),
+    )
+
+    assert result.total == 2
+    assert {i.id for i in result.items} == {"c-1", "c-2"}
+
+
 def test_orden_por_avg_rating(characters, reviews, catalog) -> None:
     _seed_cuatro(characters, reviews)
     page = Pagination(page=1, page_size=10)

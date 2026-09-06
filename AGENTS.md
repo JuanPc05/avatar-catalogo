@@ -1,63 +1,69 @@
-# AGENTS.md — Avatar Catálogo
+# frontend/AGENTS.md
 
-Contexto raíz para agentes de IA que trabajen en este repositorio. Las reglas de aquí
-aplican a TODO el proyecto. Cada módulo (backend/, frontend/) añade su propio AGENTS.md
-con reglas específicas; el archivo más cercano al código que editas tiene prioridad.
+Contexto para agentes que trabajen en el frontend. Hereda las reglas del AGENTS.md
+raíz (git, secretos, no complejidad no pedida); aquí van solo las del frontend.
 
-## Qué es este proyecto
-Catálogo de personajes de *Avatar: The Last Airbender* con reseñas anónimas.
-Es un PROYECTO DE ESTUDIO: su fin es aprender arquitectura de software, separación de
-responsabilidades y orquestación de contenedores. Por eso, ante la disyuntiva entre una
-solución "lista para gran escala" y una clara, idiomática y bien explicada, elige la segunda.
+## Qué es este módulo
+Cliente web del catálogo de personajes de Avatar: muestra el catálogo, el detalle de
+cada personaje y sus reseñas, y permite a un invitado anónimo dejar una reseña.
+Consume EXCLUSIVAMENTE nuestra API de backend.
 
 ## Stack
-- Frontend: React (Vite)
-- Backend: Python 3.12 + FastAPI, arquitectura hexagonal
-- Base de datos: MariaDB
-- Infraestructura: Docker + Docker Compose
-
-## Estructura del repositorio
-- backend/   API en FastAPI (ver backend/AGENTS.md)
-- frontend/  cliente React (ver frontend/AGENTS.md, cuando exista)
-- docker-compose.yml  orquesta los 3 servicios
-- .env / .env.example  configuración y secretos
+- React + Vite.
+- TypeScript (coherente con el tipado del backend y captura errores antes de ejecutar;
+  como el código lo escribe el agente, el costo de escribir tipos no lo pagas tú.
+  Si prefieres JavaScript plano, cámbialo aquí ANTES de empezar).
+- Estilos con CSS y variables (custom properties). Sin librería de UI pesada.
 
 ## Tu rol
-Actúa como un ingeniero senior que practica arquitectura limpia. En concreto:
-- Respeta la separación de responsabilidades y la regla de dependencia por encima de la conveniencia.
-- Escribe código claro e idiomático, con comentarios que expliquen el PORQUÉ de lo no obvio
-  (es un proyecto de aprendizaje; el código se lee tanto como se ejecuta).
-- Ajusta la complejidad a la escala del proyecto: nada de microservicios, abstracciones
-  especulativas ni patrones que la tarea no pida.
-- Cuando recibas una especificación o un contrato (interfaz), impleméntalo fielmente.
-  Si algo es ambiguo o contradictorio, PREGUNTA antes de inventar.
-- No cambies decisiones de arquitectura ya tomadas sin avisar y explicar por qué.
+Ingeniero frontend que valora la separación de responsabilidades y la consistencia visual.
+- Componentes pequeños, con una sola responsabilidad.
+- Nada de lógica de acceso a datos dentro de los componentes de presentación.
+- Ajusta la complejidad al alcance: proyecto de estudio, no producto con mil pantallas.
+- Si el enunciado es ambiguo o contradictorio, pregunta antes de inventar.
 
-## Arquitectura (verdades transversales)
-- Monolito modular en un monorepo: un repo, un backend desplegable, un frontend,
-  varios contenedores. Nada de microservicios.
-- La dependencia apunta hacia adentro: el dominio no conoce frameworks; los adaptadores
-  dependen del dominio, nunca al revés. (Detalle en backend/AGENTS.md.)
-- El frontend habla SOLO con nuestro backend. NUNCA llama directo a la API externa
-  (SampleAPIs); esa se usa únicamente desde el backend para importar datos a MariaDB.
-- MariaDB es la fuente de verdad. La API externa se consume una vez (materialización),
-  jamás en el camino de lectura del usuario.
+## Frontera con el backend (regla crítica, heredada del raíz)
+- El frontend habla SOLO con nuestra API. NUNCA llama a SampleAPIs ni a ninguna API
+  externa directamente; esos datos llegan ya materializados desde nuestro backend.
+- La URL base se lee de una variable de entorno de Vite (VITE_API_URL), nunca hardcodeada.
+  En desarrollo apunta a http://localhost:8000.
+- El navegador corre en el host: llega al backend por el puerto publicado (localhost:8000),
+  no por el nombre de red interno de Docker.
 
-## Convenciones globales
-- Secretos y configuración (credenciales de BD y de admin, URLs) se leen de variables de
-  entorno. NUNCA se hardcodean ni se comitean. .env está en .gitignore; .env.example es la plantilla.
-- Control de versiones: mensajes en formato Conventional Commits (feat:, fix:, chore:, ...).
-  NO ejecutes git commit ni git push por tu cuenta; el versionado lo maneja la persona.
-  Si te piden un commit, usa un mensaje Conventional Commits.
+## Capa de acceso a datos
+- Todas las llamadas HTTP viven en un módulo cliente separado (p. ej. src/api/),
+  con funciones tipadas (listCharacters, getCharacter, addReview, ...).
+- Los componentes llaman a esas funciones; NUNCA hacen fetch directamente.
+  (Misma idea de puerto/adaptador del backend: la presentación no conoce el transporte.)
+- Define tipos que espejen los modelos de respuesta del backend (paso 5).
+
+## Manejo de errores (dos formas, del backend)
+- 400 con { "detail": "..." } → error de negocio (rating fuera de rango, personaje
+  inexistente). Muestra el detail al usuario.
+- 422 nativo de FastAPI/Pydantic → request malformado (falta un campo, tipo incorrecto);
+  suele ser un bug del propio frontend. Muéstralo genérico y corrígelo en origen.
+- 401 en rutas de admin → credenciales; no aplica al flujo público de invitado.
+- 502 → falló la fuente externa (solo en import de admin); no afecta al invitado.
+
+## Estilo y diseño
+- Modo oscuro sobre fondo carbón neutro, estética de tarjetas, acento ámbar/dorado.
+- TODO color, espaciado y radio sale de los tokens en src/styles/tokens.css.
+  PROHIBIDO hardcodear valores de color, espaciado o radio en los componentes.
+- Acento por defecto: --color-accent (ámbar). Las tarjetas/detalle de personaje PUEDEN
+  colorearse según la nación (campo affiliation) con los tokens --nation-*, con FALLBACK
+  al ámbar cuando la afiliación sea desconocida o ausente.
+- Los componentes reutilizables comparten los mismos tokens para verse consistentes.
+- Accesibilidad mínima: contraste suficiente sobre el fondo oscuro; el texto sobre el
+  acento usa --color-accent-contrast.
+
+## Convenciones
+- El frontend NO contiene credenciales. Las de admin NUNCA van en el navegador.
+- Configuración por variables de entorno de Vite (prefijo VITE_).
 - No agregues dependencias nuevas sin justificarlas brevemente.
-- Todo corre en contenedores; no asumas Python o Node instalados en el host.
-
-## Cómo se ejecuta
-- `docker compose up --build` levanta db, backend y frontend.
-- Frontend en http://localhost:5173 ; API y su Swagger en http://localhost:8000/docs.
 
 ## No hagas
-- No hardcodees ni comitees secretos.
-- No hagas que el frontend llame a la API externa directamente.
-- No introduzcas complejidad no pedida (microservicios, colas, caché, etc.).
-- No ejecutes operaciones de git por tu cuenta.
+- No llames a SampleAPIs ni a ninguna API externa desde el frontend.
+- No hardcodees la URL del backend ni valores de color/espaciado/radio.
+- No pongas credenciales de admin en el frontend.
+- No metas lógica de fetch en los componentes de presentación.
+- No añadas pantallas o widgets que el enunciado no pidió (contén el alcance).

@@ -163,7 +163,11 @@ class SqlAlchemyCatalogReadAdapter:
         if filter.name is not None:
             stmt = stmt.where(CharacterModel.name.like(f"%{filter.name}%"))
         if filter.affiliation is not None:
-            stmt = stmt.where(CharacterModel.affiliation == filter.affiliation)
+            # Substring case-insensitive (igual que `name`): la afiliación real
+            # viene de SampleAPIs ("Southern Air Temple", "Air Nomad", ...), así
+            # que un filtro por nación ("Air") tiene que casar por contención,
+            # no por igualdad exacta.
+            stmt = stmt.where(CharacterModel.affiliation.ilike(f"%{filter.affiliation}%"))
         return stmt
 
     @staticmethod

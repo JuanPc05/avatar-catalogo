@@ -130,7 +130,8 @@ class InMemoryCatalogRead:
             needle = filter.name.lower()
             chars = [c for c in chars if needle in c.name.lower()]
         if filter.affiliation is not None:
-            chars = [c for c in chars if c.affiliation == filter.affiliation]
+            needle_aff = filter.affiliation.lower()
+            chars = [c for c in chars if needle_aff in c.affiliation.lower()]
 
         def key(character: Character) -> tuple[int, object]:
             avg = self._aggregate(character.id)[0]

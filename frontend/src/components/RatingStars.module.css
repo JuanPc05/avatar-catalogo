@@ -1,0 +1,59 @@
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  line-height: 1;
+}
+
+.sm {
+  font-size: 0.9rem;
+}
+.md {
+  font-size: 1.15rem;
+}
+.lg {
+  font-size: 1.6rem;
+}
+
+/* ---- lectura ---- */
+
+.star {
+  position: relative;
+  display: inline-block;
+  color: var(--color-text-subtle);
+}
+
+.empty {
+  display: block;
+}
+
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-accent);
+}
+
+/* ---- interactivo ---- */
+
+.interactive {
+  gap: var(--space-1);
+}
+
+.starButton {
+  background: none;
+  border: none;
+  padding: 0 var(--space-1);
+  color: var(--color-text-subtle);
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+
+.starButton[data-filled='true'] {
+  color: var(--color-accent);
+}
+
+.starButton:hover {
+  transform: scale(1.15);
+}
